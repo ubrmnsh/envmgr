@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-02-20
+
+### Added
+- `.env` fallback support
+  - `run` command falls back to `.env` in current directory if env not found
+  - Use `.` as env name to explicitly use `.env` from current directory
+  - `edit` command now shows `.env (current)` option if `.env` exists
+
 ## [1.0.0] - 2026-02-20
 
 ### Added

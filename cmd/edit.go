@@ -16,7 +16,7 @@ var editCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		envs := listEnvs()
 		if len(envs) == 0 {
-			fmt.Println("No environments found. Create one with 'envmgr create'")
+			fmt.Println("No environments found. Create one with 'envmgr create' or add a .env file")
 			os.Exit(1)
 		}
 
@@ -33,14 +33,18 @@ var editCmd = &cobra.Command{
 }
 
 func listEnvs() []string {
-	entries, err := os.ReadDir(envDir)
-	if err != nil {
-		return nil
-	}
 	var envs []string
-	for _, entry := range entries {
-		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".env") {
-			envs = append(envs, strings.TrimSuffix(entry.Name(), ".env"))
+
+	if _, err := os.Stat(".env"); err == nil {
+		envs = append(envs, ".env (current)")
+	}
+
+	entries, err := os.ReadDir(envDir)
+	if err == nil {
+		for _, entry := range entries {
+			if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".env") {
+				envs = append(envs, strings.TrimSuffix(entry.Name(), ".env"))
+			}
 		}
 	}
 	return envs
@@ -68,7 +72,13 @@ type envEntry struct {
 }
 
 func editEnvFile(name string) {
-	filePath := fmt.Sprintf("%s/%s.env", envDir, name)
+	var filePath string
+	if name == ".env (current)" {
+		filePath = ".env"
+		name = ".env"
+	} else {
+		filePath = fmt.Sprintf("%s/%s.env", envDir, name)
+	}
 
 	content, err := os.ReadFile(filePath)
 	if err != nil {

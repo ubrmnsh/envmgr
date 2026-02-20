@@ -13,7 +13,10 @@ import (
 var runCmd = &cobra.Command{
 	Use:   "run <env-name> -- <command> [args...]",
 	Short: "Run a command with the specified environment loaded",
-	Args:  cobra.MinimumNArgs(1),
+	Long: `Run a command with the specified environment loaded.
+If the env is not found in the env directory, falls back to .env in the current directory.
+Use "." as the env name to explicitly use .env from the current directory.`,
+	Args: cobra.MinimumNArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		name := args[0]
 
@@ -29,7 +32,7 @@ var runCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		filePath := fmt.Sprintf("%s/%s.env", envDir, name)
+		filePath := findEnvFile(name)
 		envVars, err := parseEnvFile(filePath)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error loading environment: %v\n", err)
@@ -50,6 +53,23 @@ var runCmd = &cobra.Command{
 			os.Exit(1)
 		}
 	},
+}
+
+func findEnvFile(name string) string {
+	if name == "." {
+		return ".env"
+	}
+
+	envPath := fmt.Sprintf("%s/%s.env", envDir, name)
+	if _, err := os.Stat(envPath); err == nil {
+		return envPath
+	}
+
+	if _, err := os.Stat(".env"); err == nil {
+		return ".env"
+	}
+
+	return envPath
 }
 
 func parseEnvFile(path string) ([]string, error) {
