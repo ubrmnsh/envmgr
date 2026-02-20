@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/AlecAivazis/survey/v2"
+	"github.com/AlecAivazis/survey/v2/terminal"
 	"github.com/spf13/cobra"
 )
 
@@ -25,6 +26,10 @@ var editCmd = &cobra.Command{
 			Message: "Select environment to edit:",
 			Options: envs,
 		}, &selectedEnv, survey.WithValidator(survey.Required)); err != nil {
+			if isInterrupt(err) {
+				fmt.Println("\nExited")
+				os.Exit(0)
+			}
 			os.Exit(1)
 		}
 
@@ -71,6 +76,10 @@ type envEntry struct {
 	value string
 }
 
+func isInterrupt(err error) bool {
+	return err == terminal.InterruptErr
+}
+
 func editEnvFile(name string) {
 	var filePath string
 	if name == ".env (current)" {
@@ -104,6 +113,10 @@ func editEnvFile(name string) {
 			Message: fmt.Sprintf("Editing '%s' - select a variable:", name),
 			Options: options,
 		}, &selected); err != nil {
+			if isInterrupt(err) {
+				fmt.Println("\nExited")
+				os.Exit(0)
+			}
 			os.Exit(1)
 		}
 
@@ -111,9 +124,17 @@ func editEnvFile(name string) {
 		case "+ Add new variable":
 			var newKey, newValue string
 			if err := survey.AskOne(&survey.Input{Message: "Key:"}, &newKey, survey.WithValidator(survey.Required)); err != nil {
+				if isInterrupt(err) {
+					fmt.Println("\nExited")
+					os.Exit(0)
+				}
 				continue
 			}
 			if err := survey.AskOne(&survey.Input{Message: "Value:"}, &newValue); err != nil {
+				if isInterrupt(err) {
+					fmt.Println("\nExited")
+					os.Exit(0)
+				}
 				continue
 			}
 			entries = append(entries, envEntry{key: newKey, value: newValue})
@@ -154,6 +175,10 @@ func editVariable(entry *envEntry) {
 			Message: fmt.Sprintf("Editing: %s=%s", entry.key, entry.value),
 			Options: []string{"Edit key", "Edit value", "Delete variable", "Back"},
 		}, &action); err != nil {
+			if isInterrupt(err) {
+				fmt.Println("\nExited")
+				os.Exit(0)
+			}
 			return
 		}
 
@@ -164,6 +189,10 @@ func editVariable(entry *envEntry) {
 				Message: "New key:",
 				Default: entry.key,
 			}, &newKey, survey.WithValidator(survey.Required)); err != nil {
+				if isInterrupt(err) {
+					fmt.Println("\nExited")
+					os.Exit(0)
+				}
 				continue
 			}
 			entry.key = newKey
@@ -174,6 +203,10 @@ func editVariable(entry *envEntry) {
 				Message: "New value:",
 				Default: entry.value,
 			}, &newValue); err != nil {
+				if isInterrupt(err) {
+					fmt.Println("\nExited")
+					os.Exit(0)
+				}
 				continue
 			}
 			entry.value = newValue
@@ -184,6 +217,10 @@ func editVariable(entry *envEntry) {
 				Message: fmt.Sprintf("Delete %s?", entry.key),
 				Default: false,
 			}, &confirm); err != nil {
+				if isInterrupt(err) {
+					fmt.Println("\nExited")
+					os.Exit(0)
+				}
 				continue
 			}
 			if confirm {
