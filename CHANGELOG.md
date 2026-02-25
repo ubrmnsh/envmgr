@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2026-02-25
+
+### Improved
+- Better visual formatting in edit command
+  - Variables now display with spacing: `KEY = value`
+  - Added visual separator between variables and actions
+
 ## [1.2.0] - 2026-02-20
 
 ### Fixed

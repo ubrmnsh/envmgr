@@ -104,9 +104,9 @@ func editEnvFile(name string) {
 	for {
 		var options []string
 		for _, e := range entries {
-			options = append(options, fmt.Sprintf("%s=%s", e.key, e.value))
+			options = append(options, fmt.Sprintf("  %s = %s", e.key, e.value))
 		}
-		options = append(options, "+ Add new variable", "Save and exit", "Cancel")
+		options = append(options, "───────────────", "+ Add new variable", "Save and exit", "Cancel")
 
 		var selected string
 		if err := survey.AskOne(&survey.Select{
@@ -149,6 +149,9 @@ func editEnvFile(name string) {
 			fmt.Println("Cancelled")
 			return
 
+		case "───────────────":
+			continue
+
 		default:
 			idx := findEntryIndex(entries, selected)
 			if idx == -1 {
@@ -161,7 +164,7 @@ func editEnvFile(name string) {
 
 func findEntryIndex(entries []envEntry, selected string) int {
 	for i, e := range entries {
-		if fmt.Sprintf("%s=%s", e.key, e.value) == selected {
+		if fmt.Sprintf("  %s = %s", e.key, e.value) == selected {
 			return i
 		}
 	}
@@ -172,7 +175,7 @@ func editVariable(entry *envEntry) {
 	for {
 		var action string
 		if err := survey.AskOne(&survey.Select{
-			Message: fmt.Sprintf("Editing: %s=%s", entry.key, entry.value),
+			Message: fmt.Sprintf("Editing: %s = %s", entry.key, entry.value),
 			Options: []string{"Edit key", "Edit value", "Delete variable", "Back"},
 		}, &action); err != nil {
 			if isInterrupt(err) {
